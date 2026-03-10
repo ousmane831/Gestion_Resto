@@ -1,0 +1,784 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Chez Adji ISEP - Tableau de Bord Admin</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="{% static 'img/favicon.ico' %}" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Nunito:wght@600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="{% static 'lib/animate/animate.min.css' %}" rel="stylesheet">
+    <link href="{% static 'lib/owlcarousel/assets/owl.carousel.min.css' %}" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, #FF8C00 100%);
+            box-shadow: 0 0 20px rgba(254, 161, 22, 0.3);
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            margin: 5px 10px;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+            border-left-color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+        .sidebar .navbar-brand {
+            color: white !important;
+            font-family: 'Pacifico', cursive;
+            font-size: 1.5rem;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .content-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar p-3">
+                <div class="text-center mb-4">
+                    <h4 class="text-white">
+                        <i class="fa fa-utensils me-2"></i>
+                        Espace Chef
+                    </h4>
+                    <small class="text-white-50">Gestion Restaurant</small>
+                </div>
+                
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#dashboard">
+                        <i class="fa fa-tachometer-alt me-2"></i>
+                        Tableau de Bord
+                    </a>
+                    <a class="nav-link" href="#dishes">
+                        <i class="fa fa-utensils me-2"></i>
+                        Gestion des Plats
+                    </a>
+                    <a class="nav-link" href="#daily-dishes">
+                        <i class="fa fa-calendar-day me-2"></i>
+                        Plats du Jour
+                    </a>
+                    <a class="nav-link" href="#orders">
+                        <i class="fa fa-shopping-cart me-2"></i>
+                        Commandes
+                    </a>
+                    <a class="nav-link" href="#settings">
+                        <i class="fa fa-cog me-2"></i>
+                        Paramètres
+                    </a>
+                    <hr class="text-white-50 my-3">
+                    <a class="nav-link" href="{% url 'index' %}">
+                        <i class="fa fa-home me-2"></i>
+                        Voir le Site
+                    </a>
+                    <a class="nav-link text-danger" href="{% url 'admin_logout' %}">
+                        <i class="fa fa-sign-out-alt me-2"></i>
+                        Déconnexion
+                    </a>
+                </nav>
+                <div class="text-center mt-3">
+                    <small class="text-white-50">
+                        <i class="fa fa-info-circle me-1"></i>
+                        Espace Chef - Interface Restaurant
+                    </small>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- Header -->
+                <div class="bg-white shadow-sm p-3 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Tableau de Bord - Chef Adji</h5>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-success me-3">
+                                <i class="fa fa-circle me-1"></i>
+                                En ligne
+                            </span>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fa fa-user me-2"></i>
+                                    Chef Adji
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#"><i class="fa fa-user me-2"></i>Profil</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fa fa-cog me-2"></i>Paramètres</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="content-section" style="display: block;">
+                    <div class="row g-4 mb-4">
+                        <div class="col-lg-3 col-md-6">
+                        <div class="card stat-card bg-primary text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="text-white-50">Commandes Aujourd'hui</h6>
+                                        <h3 class="mb-0">{{ total_commandes_aujourdhui }}</h3>
+                                    </div>
+                                    <i class="fa fa-shopping-cart fa-2x opacity-75"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                        <div class="col-lg-3 col-md-6">
+                        <div class="card stat-card bg-success text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="text-white-50">Plats Disponibles</h6>
+                                        <h3 class="mb-0">{{ plats_disponibles }}</h3>
+                                    </div>
+                                    <i class="fa fa-utensils fa-2x opacity-75"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                        <div class="col-lg-3 col-md-6">
+                        <div class="card stat-card bg-warning text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="text-white-50">En Préparation</h6>
+                                        <h3 class="mb-0">{{ commandes_en_preparation }}</h3>
+                                    </div>
+                                    <i class="fa fa-clock fa-2x opacity-75"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card bg-info text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="text-white-50">Revenu du Jour</h6>
+                                            <h3 class="mb-0">{{ revenu_jour }}K</h3>
+                                        </div>
+                                        <i class="fa fa-dollar-sign fa-2x opacity-75"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Orders -->
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-header bg-white">
+                                    <h6 class="mb-0">
+                                        <i class="fa fa-shopping-cart me-2"></i>
+                                        Commandes Récentes
+                                    </h6>
+                                </div>
+                               <div class="card-body">
+
+{% for commande in commandes %}
+
+<div class="order-card card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="flex-grow-1">
+                <div class="d-flex align-items-center mb-3">
+                    <h6 class="mb-0 me-3">Commande #{{ commande.id }}</h6>
+                    {% if commande.statut == 'en_attente' %}
+                        <span class="badge bg-secondary badge-status">En attente</span>
+                    {% elif commande.statut == 'preparation' %}
+                        <span class="badge bg-warning badge-status">En préparation</span>
+                    {% elif commande.statut == 'validee' %}
+                        <span class="badge bg-success badge-status">Validée</span>
+                    {% elif commande.statut == 'annulee' %}
+                        <span class="badge bg-danger badge-status">Annulée</span>
+                    {% elif commande.statut == 'pret' %}
+                        <span class="badge bg-info badge-status">Prête</span>
+                    {% elif commande.statut == 'livre' %}
+                        <span class="badge bg-primary badge-status">Livrée</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Plat avec image -->
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-3">
+                        {% if commande.menu.image %}
+                        <img src="{{ commande.menu.image.url }}" alt="{{ commande.menu.nom }}" 
+                             class="rounded" style="width: 60px; height: 60px; object-fit: contain;">
+                        {% else %}
+                        <img src="{% static 'img/menu-1.jpg' %}" alt="{{ commande.menu.nom }}" 
+                             class="rounded" style="width: 60px; height: 60px; object-fit: contain;">
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{ commande.menu.nom }}</h6>
+                        <p class="mb-0 text-muted small">{{ commande.menu.description|truncatewords:10 }}</p>
+                        <div class="d-flex align-items-center mt-1">
+                            <span class="badge bg-primary me-2">x{{ commande.quantite }}</span>
+                            <span class="text-muted">{{ commande.menu.prix }} FCFA/unité</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Informations supplémentaires -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fa fa-clock me-1"></i>
+                            {{ commande.date|timesince }}
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <small class="text-muted">
+                            <i class="fa fa-user me-1"></i>
+                            Client: {{ commande.client_nom|default:"Anonyme" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-end ms-3">
+                <div class="mb-2">
+                    <h5 class="mb-0 text-primary">{{ commande.total }} FCFA</h5>
+                </div>
+                <div class="btn-group btn-group-sm">
+                    {% if commande.statut == 'validee' %}
+                        <button class="btn btn-success" disabled title="Commande déjà validée">
+                            <i class="fa fa-check"></i> Validée
+                        </button>
+                    {% elif commande.statut == 'annulee' %}
+                        <button class="btn btn-danger" disabled title="Commande annulée">
+                            <i class="fa fa-times"></i> Annulée
+                        </button>
+                    {% else %}
+                        <button class="btn btn-success" onclick="validerCommande('{{ commande.id }}')" title="Valider la commande">
+                            <i class="fa fa-check"></i> Valider
+                        </button>
+                        <button class="btn btn-danger" onclick="annulerCommande('{{ commande.id }}')" title="Annuler la commande">
+                            <i class="fa fa-times"></i> Annuler
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endfor %}
+
+</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card">
+                                <div class="card-header bg-white">
+                                    <h6 class="mb-0">
+                                        <i class="fa fa-fire me-2"></i>
+                                        Plats Populaires
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    {% for item in plats_populaires %}
+                                    <div class="d-flex justify-content-between align-items-center {% if not forloop.last %}mb-3{% endif %}">
+                                        <div>
+                                            <h6 class="mb-0">{{ item.plat.nom }}</h6>
+                                            <small class="text-muted">{{ item.nb_commandes }} commande{{ item.nb_commandes|pluralize:"s" }}</small>
+                                        </div>
+                                        {% if forloop.counter == 1 %}
+                                            <span class="badge bg-primary">🔥 Top</span>
+                                        {% elif forloop.counter == 2 %}
+                                            <span class="badge bg-success">⭐</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">📈</span>
+                                        {% endif %}
+                                    </div>
+                                    {% empty %}
+                                    <p class="text-muted text-center mb-0">
+                                        <i class="fa fa-info-circle me-2"></i>
+                                        Aucune commande validée pour le moment
+                                    </p>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dishes Management Section -->
+                <div id="dishes" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="fa fa-utensils me-2"></i>
+                                Gestion des Plats
+                            </h6>
+                            <a href="{% url 'ajouter_plat' %}" class="btn btn-primary btn-sm">
+                                <i class="fa fa-plus me-2"></i>
+                                Ajouter un Plat
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                {% for plat in plats %}
+                                <div class="col-lg-3 col-md-4 col-sm-6">
+                                    <div class="card dish-card h-100">
+                                        <div class="position-relative overflow-hidden" style="height: 120px;">
+                                            {% if plat.image %}
+                                            <img src="{{ plat.image.url }}" class="card-img-top w-100 h-100 object-fit-contain" alt="{{ plat.nom }}">
+                                            {% else %}
+                                            <img src="{% static 'img/menu-1.jpg' %}" class="card-img-top w-100 h-100 object-fit-contain" alt="{{ plat.nom }}">
+                                            {% endif %}
+                                            {% if plat.plat_du_jour %}
+                                            <span class="position-absolute top-0 end-0 m-2">
+                                                <span class="badge bg-success">Plat du jour</span>
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="card-body p-3">
+                                            <h6 class="card-title mb-2">{{ plat.nom }}</h6>
+                                            <p class="card-text text-muted small mb-2">{{ plat.description|truncatewords:8 }}</p>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="text-primary fw-bold">{{ plat.prix }} FCFA</span>
+                                                <span class="badge {% if plat.disponible %}bg-success{% else %}bg-secondary{% endif %}">
+                                                    {% if plat.disponible %}Disponible{% else %}Indisponible{% endif %}
+                                                </span>
+                                            </div>
+                                            <div class="btn-group btn-group-sm w-100">
+                                                <a href="{% url 'modifier_plat' plat.id %}" class="btn btn-outline-primary">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'supprimer_plat' plat.id %}" class="btn btn-outline-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce plat ?')">
+                                                    <i class="fa fa-trash"></i>
+                                                </a>
+                                                <a href="{% url 'toggle_plat_du_jour' plat.id %}" class="btn btn-outline-warning" title="Plat du jour">
+                                                    <i class="fa fa-star"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Dishes Section -->
+                <div id="daily-dishes" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h6 class="mb-0">
+                                <i class="fa fa-calendar-day me-2"></i>
+                                Plats du Jour
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <i class="fa fa-info-circle me-2"></i>
+                                Sélectionnez les plats qui seront disponibles aujourd'hui sur le menu client.
+                            </div>
+                            <div class="row g-4">
+                                {% for plat in plats %}
+                                <div class="col-md-6">
+                                    <div class="card {% if plat.plat_du_jour %}border-success{% else %}border-secondary{% endif %}">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <h6 class="mb-1">{{ plat.nom }}</h6>
+                                                    <small class="text-muted">{% if plat.plat_du_jour %}Disponible aujourd'hui{% else %}Indisponible aujourd'hui{% endif %}</small>
+                                                </div>
+                                                <div class="form-check form-switch">
+                                                    <a href="{% url 'toggle_plat_du_jour' plat.id %}" class="text-decoration-none">
+                                                        <input class="form-check-input" type="checkbox" {% if plat.plat_du_jour %}checked{% endif %} data-plat-id="{{ plat.id }}" onchange="this.form.submit()">
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            </div>
+                            <div class="mt-4">
+                                <button class="btn btn-success">
+                                    <i class="fa fa-save me-2"></i>
+                                    Sauvegarder les modifications
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Section -->
+                <div id="orders" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h6 class="mb-0">
+                                <i class="fa fa-shopping-cart me-2"></i>
+                                Toutes les Commandes
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#Commande</th>
+                                            <th>Client</th>
+                                            <th>Plat</th>
+                                            <th>Quantité</th>
+                                            <th>Total</th>
+                                            <th>Statut</th>
+                                            <th>Heure</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for commande in commandes %}
+                                        <tr>
+                                            <td>#{{ commande.id }}</td>
+                                            <td>{{ commande.client_nom|default:"Anonyme" }}</td>
+                                            <td>{{ commande.menu.nom }}</td>
+                                            <td>{{ commande.quantite }}</td>
+                                            <td>{{ commande.total }} FCFA</td>
+                                            <td>
+                                                {% if commande.statut == 'en_attente' %}
+                                                    <span class="badge bg-secondary">En attente</span>
+                                                {% elif commande.statut == 'preparation' %}
+                                                    <span class="badge bg-warning">En préparation</span>
+                                                {% elif commande.statut == 'pret' %}
+                                                    <span class="badge bg-success">Prête</span>
+                                                {% elif commande.statut == 'livre' %}
+                                                    <span class="badge bg-info">Livrée</span>
+                                                {% elif commande.statut == 'validee' %}
+                                                    <span class="badge bg-primary">Validée</span>
+                                                {% elif commande.statut == 'annulee' %}
+                                                    <span class="badge bg-danger">Annulée</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ commande.date|time:"H:i" }}</td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    {% if commande.statut == 'en_attente' %}
+                                                    <button class="btn btn-success" onclick="validerCommande('{{ commande.id }}')" title="Valider la commande">
+                                                        <i class="fa fa-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-danger" onclick="annulerCommande('{{ commande.id }}')" title="Annuler la commande">
+                                                        <i class="fa fa-times"></i>
+                                                    </button>
+                                                    {% elif commande.statut == 'preparation' %}
+                                                    <button class="btn btn-info" onclick="marquerPret('{{ commande.id }}')" title="Marquer comme prête">
+                                                        <i class="fa fa-truck"></i>
+                                                    </button>
+                                                    {% elif commande.statut == 'pret' %}
+                                                    <button class="btn btn-info" onclick="marquerLivre('{{ commande.id }}')" title="Marquer comme livrée">
+                                                        <i class="fa fa-truck"></i>
+                                                    </button>
+                                                    {% elif commande.statut == 'livre' or commande.statut == 'validee' or commande.statut == 'annulee' %}
+                                                    <button class="btn btn-secondary" disabled>
+                                                        <i class="fa fa-check"></i>
+                                                    </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="8" class="text-center py-4">
+                                                <div class="text-muted">
+                                                    <i class="fa fa-shopping-cart fa-3x mb-3"></i>
+                                                    <h5>Aucune commande trouvée</h5>
+                                                    <p>Les commandes apparaîtront ici dès que les clients commenceront à commander.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h6 class="mb-0">
+                                <i class="fa fa-cog me-2"></i>
+                                Paramètres du Restaurant
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Informations du Restaurant</h6>
+                                    <form>
+                                        <div class="mb-3">
+                                            <label class="form-label">Nom du Restaurant</label>
+                                            <input type="text" class="form-control" value="Chez Adji ISEP">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Téléphone</label>
+                                            <input type="tel" class="form-control" value="+221 33 123 45 67">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Email</label>
+                                            <input type="email" class="form-control" value="info@chezadji.sn">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Adresse</label>
+                                            <textarea class="form-control" rows="2">123 Rue de la République, Dakar, Sénégal</textarea>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Horaires d'Ouverture</h6>
+                                    <form>
+                                        <div class="mb-3">
+                                            <label class="form-label">Lundi - Samedi</label>
+                                            <div class="input-group">
+                                                <input type="time" class="form-control" value="09:00">
+                                                <span class="input-group-text">à</span>
+                                                <input type="time" class="form-control" value="21:00">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Dimanche</label>
+                                            <div class="input-group">
+                                                <input type="time" class="form-control" value="10:00">
+                                                <span class="input-group-text">à</span>
+                                                <input type="time" class="form-control" value="20:00">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Statut</label>
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" checked>
+                                                <label class="form-check-label">Restaurant ouvert</label>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h6 class="mb-3">Paramètres de Commande</h6>
+                                    <form>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Temps de préparation moyen (minutes)</label>
+                                                    <input type="number" class="form-control" value="20">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Commande minimum (FCFA)</label>
+                                                    <input type="number" class="form-control" value="1000">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Livraison gratuite à partir de (FCFA)</label>
+                                                    <input type="number" class="form-control" value="5000">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button class="btn btn-primary">
+                                    <i class="fa fa-save me-2"></i>
+                                    Sauvegarder les Paramètres
+                                </button>
+                                <button class="btn btn-secondary ms-2">
+                                    <i class="fa fa-undo me-2"></i>
+                                    Réinitialiser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Dish Modal -->
+    <div class="modal fade" id="addDishModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa fa-plus me-2"></i>
+                        Ajouter un Nouveau Plat
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nom du Plat</label>
+                                <input type="text" class="form-control" placeholder="Ex: Thiéboudienne">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Prix (FCFA)</label>
+                                <input type="number" class="form-control" placeholder="Ex: 2500">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" rows="3" placeholder="Description du plat..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Catégorie</label>
+                                <select class="form-select">
+                                    <option>Plats principaux</option>
+                                    <option>Entrées</option>
+                                    <option>Desserts</option>
+                                    <option>Boissons</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Image</label>
+                                <input type="file" class="form-control">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary">
+                        <i class="fa fa-save me-2"></i>
+                        Ajouter le Plat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Navigation between sections
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Dashboard loaded');
+            
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    console.log('Link clicked:', this.getAttribute('href'));
+                    
+                    if (this.getAttribute('href').startsWith('#')) {
+                        e.preventDefault();
+                        
+                        // Remove active class from all links
+                        document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+                        
+                        // Add active class to clicked link
+                        this.classList.add('active');
+                        
+                        // Hide all sections
+                        document.querySelectorAll('.content-section').forEach(section => {
+                            section.style.display = 'none';
+                        });
+                        
+                        // Show selected section
+                        const targetId = this.getAttribute('href').substring(1);
+                        const targetSection = document.getElementById(targetId);
+                        console.log('Target section:', targetId, targetSection);
+                        
+                        if (targetSection) {
+                            targetSection.style.display = 'block';
+                            console.log('Section displayed:', targetId);
+                        } else {
+                            console.log('Section not found:', targetId);
+                        }
+                    }
+                });
+            });
+        });
+
+        // Fonctions pour gérer les commandes
+        function validerCommande(commandeId) {
+            if (confirm('Valider cette commande ? Le chiffre d\'affaires sera mis à jour.')) {
+                window.location.href = '/valider-commande/' + commandeId + '/';
+            }
+        }
+
+        function annulerCommande(commandeId) {
+            if (confirm('Annuler cette commande ? Elle ne sera pas comptabilisée dans le chiffre d\'affaires.')) {
+                window.location.href = '/annuler-commande/' + commandeId + '/';
+            }
+        }
+
+        function marquerPret(commandeId) {
+            if (confirm('Marquer cette commande comme prête ?')) {
+                // Rediriger vers une vue pour marquer comme prêt
+                window.location.href = '/marquer-pret/' + commandeId + '/';
+            }
+        }
+
+        function marquerLivre(commandeId) {
+            if (confirm('Marquer cette commande comme livrée ?')) {
+                // Rediriger vers une vue pour marquer comme livré
+                window.location.href = '/marquer-livre/' + commandeId + '/';
+            }
+        }
+    </script>
+</body>
+
+</html>
